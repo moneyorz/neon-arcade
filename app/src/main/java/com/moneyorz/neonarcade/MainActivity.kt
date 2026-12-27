@@ -12,10 +12,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.*
 import com.moneyorz.neonarcade.audio.FeedbackEngine
 import com.moneyorz.neonarcade.data.ArcadeStorage
-import com.moneyorz.neonarcade.games.game2048.Game2048Screen
 import com.moneyorz.neonarcade.games.memory.MemoryGameScreen
-import com.moneyorz.neonarcade.games.snake.SnakeGameScreen
-import com.moneyorz.neonarcade.games.tetris.TetrisGameScreen
+import com.moneyorz.neonarcade.games.number.NumberMemoryScreen
+import com.moneyorz.neonarcade.games.pattern.PatternMemoryScreen
+import com.moneyorz.neonarcade.games.simon.SimonGameScreen
 import com.moneyorz.neonarcade.ui.ArcadeDestination
 import com.moneyorz.neonarcade.ui.HomeScreen
 import com.moneyorz.neonarcade.ui.theme.NeonArcadeTheme
@@ -51,7 +51,7 @@ class MainActivity : ComponentActivity() {
                             feedback = feedback,
                             onSelectGame = { destination = it }
                         )
-                        ArcadeDestination.GAME_2048 -> Game2048Screen(
+                        ArcadeDestination.MEMORY_FLIP -> MemoryGameScreen(
                             storage = storage,
                             feedback = feedback,
                             onBack = {
@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
                                 destination = ArcadeDestination.HOME
                             }
                         )
-                        ArcadeDestination.SNAKE -> SnakeGameScreen(
+                        ArcadeDestination.SIMON_SAYS -> SimonGameScreen(
                             storage = storage,
                             feedback = feedback,
                             onBack = {
@@ -67,7 +67,7 @@ class MainActivity : ComponentActivity() {
                                 destination = ArcadeDestination.HOME
                             }
                         )
-                        ArcadeDestination.TETRIS -> TetrisGameScreen(
+                        ArcadeDestination.NUMBER_FLASH -> NumberMemoryScreen(
                             storage = storage,
                             feedback = feedback,
                             onBack = {
@@ -75,7 +75,7 @@ class MainActivity : ComponentActivity() {
                                 destination = ArcadeDestination.HOME
                             }
                         )
-                        ArcadeDestination.MEMORY -> MemoryGameScreen(
+                        ArcadeDestination.GRID_PATTERN -> PatternMemoryScreen(
                             storage = storage,
                             feedback = feedback,
                             onBack = {

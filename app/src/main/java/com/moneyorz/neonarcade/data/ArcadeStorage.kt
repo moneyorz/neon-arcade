@@ -15,44 +15,7 @@ class ArcadeStorage(context: Context) {
         get() = prefs.getBoolean(KEY_HAPTICS, true)
         set(value) = prefs.edit().putBoolean(KEY_HAPTICS, value).apply()
 
-    // 2048
-    fun getBest2048Score(): Int = prefs.getInt(KEY_2048_BEST, 0)
-    fun getBest2048Tile(): Int = prefs.getInt(KEY_2048_TILE, 0)
-
-    fun save2048Record(score: Int, maxTile: Int): Boolean {
-        val isNewBest = score > getBest2048Score()
-        val editor = prefs.edit()
-        if (isNewBest) editor.putInt(KEY_2048_BEST, score)
-        if (maxTile > getBest2048Tile()) editor.putInt(KEY_2048_TILE, maxTile)
-        editor.apply()
-        return isNewBest
-    }
-
-    // Snake
-    fun getBestSnakeScore(): Int = prefs.getInt(KEY_SNAKE_BEST, 0)
-
-    fun saveSnakeScore(score: Int): Boolean {
-        val isNewBest = score > getBestSnakeScore()
-        if (isNewBest) {
-            prefs.edit().putInt(KEY_SNAKE_BEST, score).apply()
-        }
-        return isNewBest
-    }
-
-    // Tetris
-    fun getBestTetrisScore(): Int = prefs.getInt(KEY_TETRIS_BEST, 0)
-    fun getBestTetrisLines(): Int = prefs.getInt(KEY_TETRIS_LINES, 0)
-
-    fun saveTetrisRecord(score: Int, lines: Int): Boolean {
-        val isNewBest = score > getBestTetrisScore()
-        val editor = prefs.edit()
-        if (isNewBest) editor.putInt(KEY_TETRIS_BEST, score)
-        if (lines > getBestTetrisLines()) editor.putInt(KEY_TETRIS_LINES, lines)
-        editor.apply()
-        return isNewBest
-    }
-
-    // Memory Match (per difficulty key: easy / normal / hard)
+    // 1. Flip Card Memory Match (per difficulty key: easy / normal / hard)
     fun getBestMemoryMoves(diffKey: String): Int = prefs.getInt("memory_moves_$diffKey", 0)
     fun getBestMemoryTime(diffKey: String): Int = prefs.getInt("memory_time_$diffKey", 0)
     fun getBestMemoryScore(): Int = prefs.getInt(KEY_MEMORY_SCORE, 0)
@@ -77,14 +40,45 @@ class ArcadeStorage(context: Context) {
         return isNewBest
     }
 
+    // 2. Simon Says Sequence Memory
+    fun getBestSimonRound(): Int = prefs.getInt(KEY_SIMON_BEST_ROUND, 0)
+
+    fun saveSimonRound(round: Int): Boolean {
+        val isNewBest = round > getBestSimonRound()
+        if (isNewBest) {
+            prefs.edit().putInt(KEY_SIMON_BEST_ROUND, round).apply()
+        }
+        return isNewBest
+    }
+
+    // 3. Number Flash Memory
+    fun getBestNumberDigits(): Int = prefs.getInt(KEY_NUMBER_BEST_DIGITS, 0)
+
+    fun saveNumberDigits(digits: Int): Boolean {
+        val isNewBest = digits > getBestNumberDigits()
+        if (isNewBest) {
+            prefs.edit().putInt(KEY_NUMBER_BEST_DIGITS, digits).apply()
+        }
+        return isNewBest
+    }
+
+    // 4. Grid Pattern Spatial Memory
+    fun getBestPatternLevel(): Int = prefs.getInt(KEY_PATTERN_BEST_LEVEL, 0)
+
+    fun savePatternLevel(level: Int): Boolean {
+        val isNewBest = level > getBestPatternLevel()
+        if (isNewBest) {
+            prefs.edit().putInt(KEY_PATTERN_BEST_LEVEL, level).apply()
+        }
+        return isNewBest
+    }
+
     companion object {
         private const val KEY_SOUND = "sound_enabled"
         private const val KEY_HAPTICS = "haptics_enabled"
-        private const val KEY_2048_BEST = "best_2048_score"
-        private const val KEY_2048_TILE = "best_2048_tile"
-        private const val KEY_SNAKE_BEST = "best_snake_score"
-        private const val KEY_TETRIS_BEST = "best_tetris_score"
-        private const val KEY_TETRIS_LINES = "best_tetris_lines"
         private const val KEY_MEMORY_SCORE = "best_memory_score"
+        private const val KEY_SIMON_BEST_ROUND = "best_simon_round"
+        private const val KEY_NUMBER_BEST_DIGITS = "best_number_digits"
+        private const val KEY_PATTERN_BEST_LEVEL = "best_pattern_level"
     }
 }

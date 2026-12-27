@@ -31,26 +31,28 @@ class FeedbackEngine(
         playTone(frequency = 520.0, durationMs = 28, volume = 0.14)
     }
 
-    fun playMove() {
-        vibrate(8, 30)
-        playTone(frequency = 340.0, durationMs = 22, volume = 0.10)
-    }
-
-    fun playScore(pitchBoost: Int = 0) {
+    fun playSimonPad(padIndex: Int, durationMs: Int = 180) {
         vibrate(18, 70)
-        val freq = (580.0 + pitchBoost * 55.0).coerceAtMost(1400.0)
-        playToneSequence(listOf(freq to 40, (freq * 1.25) to 55), volume = 0.18)
+        // Musical pentatonic / synth chord pitches for the 4 neon pads
+        val freq = when (padIndex) {
+            0 -> 329.63 // E4 (Cyan)
+            1 -> 440.00 // A4 (Pink)
+            2 -> 554.37 // C#5 (Lime)
+            else -> 659.25 // E5 (Amber)
+        }
+        playTone(frequency = freq, durationMs = durationMs, volume = 0.22)
     }
 
-    fun playLineClear(lines: Int) {
-        vibrate(25L + lines * 10L, 120)
-        val notes = when (lines) {
-            1 -> listOf(523.25 to 45, 659.25 to 60)
-            2 -> listOf(523.25 to 40, 659.25 to 40, 783.99 to 70)
-            3 -> listOf(587.33 to 40, 739.99 to 40, 880.0 to 40, 1174.66 to 80)
-            else -> listOf(523.25 to 38, 659.25 to 38, 783.99 to 38, 1046.5 to 45, 1318.5 to 110)
-        }
-        playToneSequence(notes, volume = 0.22)
+    fun playKeyDigit(digit: Int) {
+        vibrate(10, 42)
+        val freq = 380.0 + digit * 34.0
+        playTone(frequency = freq, durationMs = 36, volume = 0.15)
+    }
+
+    fun playTileHit(stepIndex: Int) {
+        vibrate(14, 60)
+        val freq = (440.0 + stepIndex * 45.0).coerceAtMost(1100.0)
+        playTone(frequency = freq, durationMs = 55, volume = 0.18)
     }
 
     fun playFlip() {
@@ -64,9 +66,17 @@ class FeedbackEngine(
         playToneSequence(listOf(base to 45, base * 1.25 to 45, base * 1.5 to 85), volume = 0.20)
     }
 
+    fun playRoundClear() {
+        vibrate(28, 110)
+        playToneSequence(
+            listOf(523.25 to 55, 659.25 to 55, 783.99 to 95),
+            volume = 0.22
+        )
+    }
+
     fun playMismatch() {
-        vibrate(16, 60)
-        playToneSequence(listOf(280.0 to 55, 220.0 to 70), volume = 0.14)
+        vibrate(24, 90)
+        playToneSequence(listOf(280.0 to 60, 200.0 to 90), volume = 0.18)
     }
 
     fun playVictory() {
@@ -118,13 +128,11 @@ class FeedbackEngine(
                     val count = (sampleRate * ms) / 1000
                     for (i in 0 until count) {
                         val t = i.toDouble() / sampleRate
-                        // Smooth fade in/out envelope to prevent clicks
                         val env = when {
-                            i < count * 0.1 -> i / (count * 0.1)
-                            i > count * 0.75 -> (count - i) / (count * 0.25)
+                            i < count * 0.08 -> i / (count * 0.08)
+                            i > count * 0.78 -> (count - i) / (count * 0.22)
                             else -> 1.0
                         }.coerceIn(0.0, 1.0)
-                        // Retro arcade wave: blend sine + subtle 2nd harmonic
                         val wave = 0.75 * sin(2.0 * PI * freq * t) + 0.25 * sin(4.0 * PI * freq * t)
                         buffer[offset + i] = (wave * env * volume * Short.MAX_VALUE).toInt().toShort()
                     }
@@ -155,7 +163,7 @@ class FeedbackEngine(
                     .build()
                 track.write(buffer, 0, buffer.size)
                 track.play()
-                val waitMs = notes.sumOf { it.second }.toLong() + 30L
+                val waitMs = notes.sumOf { it.second }.toLong() + 20L
                 Thread.sleep(waitMs)
                 track.stop()
                 track.release()
