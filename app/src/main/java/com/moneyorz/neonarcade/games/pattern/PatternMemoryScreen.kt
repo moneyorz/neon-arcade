@@ -46,13 +46,13 @@ data class PatternLevelConfig(
 
 object PatternMemoryLogic {
     fun configForLevel(level: Int): PatternLevelConfig = when {
-        level <= 2 -> PatternLevelConfig(gridSize = 3, tileCount = 2 + level, previewMs = 1500L)
-        level <= 5 -> PatternLevelConfig(gridSize = 4, tileCount = 2 + level, previewMs = 1750L)
-        level <= 9 -> PatternLevelConfig(gridSize = 5, tileCount = 2 + level, previewMs = 2000L)
+        level <= 2 -> PatternLevelConfig(gridSize = 3, tileCount = 2 + level, previewMs = 1150L)
+        level <= 5 -> PatternLevelConfig(gridSize = 4, tileCount = 2 + level, previewMs = 1350L)
+        level <= 9 -> PatternLevelConfig(gridSize = 5, tileCount = 2 + level, previewMs = 1550L)
         else -> PatternLevelConfig(
             gridSize = 6,
             tileCount = (level + 1).coerceAtMost(18),
-            previewMs = 2300L
+            previewMs = 1750L
         )
     }
 

@@ -696,10 +696,10 @@ fun NeonBenchmarkInfoDialog(
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
-                text = "• 數字記憶：參考 Miller (1956) 與 WAIS-IV 順背數字廣度常模\n" +
-                    "• 方塊位置：參考 Corsi 方塊點擊測驗 (Kessels et al., 2000) 空間廣度\n" +
-                    "• 亮燈順序 / 翻牌配對：依工作記憶年齡曲線與機率期望值建立常模\n" +
-                    "• 同齡排名以常態分佈百分位推算，僅供日常訓練參考，非醫療診斷。",
+                text = "• 本版採用「嚴格實測玩家標準」，針對手機視覺同時顯示與 3 命機制重新校正\n" +
+                    "• 參考 Human Benchmark 視覺／數字／序列記憶實測分佈，並結合工作記憶年齡曲線\n" +
+                    "• 20–29 歲需達 10 位數 / Lv.10+ / 11 關+ 才進入同齡前 10%\n" +
+                    "• 同齡排名以常態分佈百分位推算，僅供日常腦力訓練參考。",
                 color = NeonTextSecondary,
                 fontSize = 11.5.sp,
                 lineHeight = 17.sp

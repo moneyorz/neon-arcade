@@ -325,7 +325,7 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = "NEON MEMORY LAB · v2.1 · 同齡記憶力常模評測",
+                text = "NEON MEMORY LAB · v2.2 · 嚴格實測同齡標準",
                 color = NeonTextSecondary.copy(alpha = 0.55f),
                 fontSize = 10.5.sp,
                 letterSpacing = 1.2.sp,

@@ -52,7 +52,7 @@ object NumberMemoryLogic {
     }
 
     fun memorizeDurationMs(digits: Int): Long {
-        return (1300L + digits * 430L).coerceAtMost(5500L)
+        return (950L + digits * 320L).coerceAtMost(4200L)
     }
 }
 

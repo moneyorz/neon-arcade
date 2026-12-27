@@ -35,28 +35,29 @@ class MemoryGamesLogicTest {
     }
 
     @Test
-    fun ageBenchmarksEvaluatePassFailAndPercentileAccurately() {
-        // 20-29 digit span pass is 6
-        val failNum = MemoryBenchmark.evaluateNumberDigits(AgeGroup.AGE_20_29, 5)
+    fun strictBenchmarksEvaluatePassFailAndPercentileAccurately() {
+        // 20-29 strict digit span pass is 7; 6 should fail
+        val failNum = MemoryBenchmark.evaluateNumberDigits(AgeGroup.AGE_20_29, 6)
         assertFalse(failNum.passed)
 
-        val passNum = MemoryBenchmark.evaluateNumberDigits(AgeGroup.AGE_20_29, 7)
-        assertTrue(passNum.passed)
-        assertTrue(passNum.percentile in 45..60)
+        val avgNum = MemoryBenchmark.evaluateNumberDigits(AgeGroup.AGE_20_29, 8)
+        assertTrue(avgNum.passed)
+        assertTrue(avgNum.percentile in 35..55)
 
-        val eliteNum = MemoryBenchmark.evaluateNumberDigits(AgeGroup.AGE_20_29, 10)
+        val eliteNum = MemoryBenchmark.evaluateNumberDigits(AgeGroup.AGE_20_29, 11)
         assertTrue(eliteNum.passed)
         assertTrue(eliteNum.percentile >= 95)
         assertTrue(eliteNum.topPercent <= 5)
 
-        // Same 5 digits is PASS for 60+ age group (higher percentile than 20-29)
-        val seniorPass = MemoryBenchmark.evaluateNumberDigits(AgeGroup.OVER_60, 5)
-        assertTrue(seniorPass.passed)
-        assertTrue(seniorPass.percentile > failNum.percentile)
+        // Strict Grid Pattern: 20-29 Lv.6 fails (pass is Lv.7), Lv.8 passes near average
+        assertFalse(MemoryBenchmark.evaluatePatternLevels(AgeGroup.AGE_20_29, 6).passed)
+        val avgPattern = MemoryBenchmark.evaluatePatternLevels(AgeGroup.AGE_20_29, 8)
+        assertTrue(avgPattern.passed)
+        assertTrue(avgPattern.percentile in 45..60)
 
-        // Flip card fewer moves yields higher percentile
-        val fastFlip = MemoryBenchmark.evaluateFlipMatch(AgeGroup.AGE_30_39, pairs = 8, moves = 12, seconds = 28)
-        val slowFlip = MemoryBenchmark.evaluateFlipMatch(AgeGroup.AGE_30_39, pairs = 8, moves = 26, seconds = 75)
+        // Flip card 4x4 (8 pairs): 30-39 pass is <= 16 moves
+        val fastFlip = MemoryBenchmark.evaluateFlipMatch(AgeGroup.AGE_30_39, pairs = 8, moves = 11, seconds = 24)
+        val slowFlip = MemoryBenchmark.evaluateFlipMatch(AgeGroup.AGE_30_39, pairs = 8, moves = 18, seconds = 50)
         assertTrue(fastFlip.passed)
         assertFalse(slowFlip.passed)
         assertTrue(fastFlip.percentile > slowFlip.percentile)
