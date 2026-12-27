@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moneyorz.neonarcade.audio.FeedbackEngine
 import com.moneyorz.neonarcade.data.ArcadeStorage
+import com.moneyorz.neonarcade.data.MemoryBenchmark
 import com.moneyorz.neonarcade.ui.components.*
 import com.moneyorz.neonarcade.ui.theme.*
 import kotlinx.coroutines.delay
@@ -219,6 +220,8 @@ fun NumberMemoryScreen(
             ) {
                 when (phase) {
                     NumberPhase.READY -> {
+                        val age = storage.ageGroup
+                        val passDigits = MemoryBenchmark.numberPassDigits(age)
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = "準備好考驗瞬間記憶了嗎？",
@@ -228,9 +231,10 @@ fun NumberMemoryScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "從 3 位數開始，每過一關多 1 位數字",
-                                color = NeonTextSecondary,
-                                fontSize = 13.sp
+                                text = "${age.label} 及格標準：$passDigits 位數（從 3 位開始）",
+                                color = NeonAmber,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold
                             )
                         }
                     }
@@ -504,11 +508,13 @@ fun NumberMemoryScreen(
         }
 
         if (phase == NumberPhase.GAME_OVER) {
-            NeonOverlayDialog(
-                title = "記憶力檢定完成",
-                subtitle = "本次最高記住：$maxDigitsCleared 位數\n總得分：$score 分\n歷史最佳：$bestDigits 位數",
+            val eval = MemoryBenchmark.evaluateNumberDigits(storage.ageGroup, maxDigitsCleared)
+            NeonEvaluationOverlay(
+                title = "數字記憶評測完成",
+                statsSummary = "本次最高記住：$maxDigitsCleared 位數 · 得分 $score 分（最佳 $bestDigits 位）",
+                evaluation = eval,
                 accentColor = NeonAmber,
-                highlightBadge = if (newBest) "NEW BEST DIGITS!" else null,
+                isNewBest = newBest,
                 primaryButtonText = "再玩一局",
                 onPrimaryClick = { startNewGame() },
                 secondaryButtonText = "返回大廳",

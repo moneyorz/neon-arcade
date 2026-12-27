@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moneyorz.neonarcade.audio.FeedbackEngine
 import com.moneyorz.neonarcade.data.ArcadeStorage
+import com.moneyorz.neonarcade.data.MemoryBenchmark
 import com.moneyorz.neonarcade.ui.components.*
 import com.moneyorz.neonarcade.ui.theme.*
 import kotlinx.coroutines.delay
@@ -311,19 +312,29 @@ fun PatternMemoryScreen(
             Spacer(modifier = Modifier.weight(1f))
 
             if (phase == PatternPhase.READY) {
+                val age = storage.ageGroup
+                val passLv = MemoryBenchmark.patternPassLevels(age)
+                Text(
+                    text = "${age.label} 及格標準：通過 Lv.$passLv（${passLv + 2} 塊）",
+                    color = NeonAmber,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold
+                )
                 NeonActionButton(
                     text = "開始挑戰 ▶",
                     accentColor = NeonLime,
                     onClick = { startNewGame() },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 16.dp)
+                        .padding(horizontal = 24.dp, vertical = 12.dp)
                 )
             } else {
+                val age = storage.ageGroup
+                val passLv = MemoryBenchmark.patternPassLevels(age)
                 Text(
-                    text = "目前得分：$score 分 · 矩陣尺寸 ${gridSize}×${gridSize}",
+                    text = "${age.shortLabel} 及格：Lv.$passLv · 得分 $score · ${gridSize}×${gridSize}",
                     color = NeonTextSecondary,
-                    fontSize = 13.sp,
+                    fontSize = 12.5.sp,
                     modifier = Modifier.padding(bottom = 18.dp)
                 )
             }
@@ -331,11 +342,13 @@ fun PatternMemoryScreen(
 
         if (phase == PatternPhase.GAME_OVER) {
             val cleared = (level - 1).coerceAtLeast(0)
-            NeonOverlayDialog(
-                title = "空間記憶挑戰結束",
-                subtitle = "成功通過 $cleared 關 · 總分 $score 分\n歷史最佳紀錄：Lv.$bestLevel",
+            val eval = MemoryBenchmark.evaluatePatternLevels(storage.ageGroup, cleared)
+            NeonEvaluationOverlay(
+                title = "空間記憶評測完成",
+                statsSummary = "成功通過 Lv.$cleared · 得分 $score 分（歷史最佳 Lv.$bestLevel）",
+                evaluation = eval,
                 accentColor = NeonLime,
-                highlightBadge = if (newBest) "NEW HIGH LEVEL!" else null,
+                isNewBest = newBest,
                 primaryButtonText = "再挑戰一次",
                 onPrimaryClick = { startNewGame() },
                 secondaryButtonText = "返回大廳",

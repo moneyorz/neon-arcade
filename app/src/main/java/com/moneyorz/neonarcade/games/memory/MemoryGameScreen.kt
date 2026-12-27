@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moneyorz.neonarcade.audio.FeedbackEngine
 import com.moneyorz.neonarcade.data.ArcadeStorage
+import com.moneyorz.neonarcade.data.MemoryBenchmark
 import com.moneyorz.neonarcade.ui.components.*
 import com.moneyorz.neonarcade.ui.theme.*
 import kotlinx.coroutines.delay
@@ -155,7 +156,7 @@ fun MemoryGameScreen(
                     // Time bonus on victory
                     val timeBonus = (difficulty.pairs * 35 - elapsedSeconds * 2).coerceAtLeast(0)
                     score += timeBonus
-                    newBest = storage.saveMemoryRecord(difficulty.key, moves, elapsedSeconds, score)
+                    newBest = storage.saveMemoryRecord(difficulty.key, difficulty.pairs, moves, elapsedSeconds, score)
                     isVictory = true
                     feedback.playVictory()
                 }
@@ -284,6 +285,8 @@ fun MemoryGameScreen(
             }
 
             // Combo / Best Banner
+            val age = storage.ageGroup
+            val passMoves = MemoryBenchmark.flipPassMoves(age, difficulty.pairs)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -292,7 +295,7 @@ fun MemoryGameScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (bestMoves > 0) "本難度最佳：$bestMoves 步" else "翻開兩張相同圖示即可配對",
+                    text = "${age.shortLabel} 及格：$passMoves 步內" + if (bestMoves > 0) " · 最佳 $bestMoves 步" else "",
                     color = NeonTextSecondary,
                     fontSize = 12.sp
                 )
@@ -349,11 +352,18 @@ fun MemoryGameScreen(
         }
 
         if (isVictory) {
-            NeonOverlayDialog(
-                title = "完美通關！",
-                subtitle = "分數：$score\n步數：$moves 步 · 用時：${formatTime(elapsedSeconds)}\n最高連擊：×$maxCombo",
+            val eval = MemoryBenchmark.evaluateFlipMatch(
+                age = storage.ageGroup,
+                pairs = difficulty.pairs,
+                moves = moves,
+                seconds = elapsedSeconds
+            )
+            NeonEvaluationOverlay(
+                title = "翻牌記憶評測完成",
+                statsSummary = "步數：$moves 步 · 用時 ${formatTime(elapsedSeconds)} · 分數 $score",
+                evaluation = eval,
                 accentColor = NeonPurple,
-                highlightBadge = if (newBest) "NEW BEST RECORD!" else "ALL MATCHED!",
+                isNewBest = newBest,
                 primaryButtonText = "再玩一局",
                 onPrimaryClick = { startNewGame() },
                 secondaryButtonText = "返回大廳",

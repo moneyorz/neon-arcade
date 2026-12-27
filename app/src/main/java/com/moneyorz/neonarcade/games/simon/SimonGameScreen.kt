@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moneyorz.neonarcade.audio.FeedbackEngine
 import com.moneyorz.neonarcade.data.ArcadeStorage
+import com.moneyorz.neonarcade.data.MemoryBenchmark
 import com.moneyorz.neonarcade.ui.components.*
 import com.moneyorz.neonarcade.ui.theme.*
 import kotlinx.coroutines.delay
@@ -280,17 +281,27 @@ fun SimonGameScreen(
             }
 
             if (phase == SimonPhase.READY) {
+                val age = storage.ageGroup
+                val passRound = MemoryBenchmark.simonPassRounds(age)
+                Text(
+                    text = "${age.label} 及格標準：記住 $passRound 關",
+                    color = NeonAmber,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold
+                )
                 NeonActionButton(
                     text = "開始挑戰 ▶",
                     accentColor = NeonCyan,
                     onClick = { startNewGame() },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 16.dp)
+                        .padding(horizontal = 24.dp, vertical = 12.dp)
                 )
             } else {
+                val age = storage.ageGroup
+                val passRound = MemoryBenchmark.simonPassRounds(age)
                 Text(
-                    text = "依序點擊亮起的霓虹燈塊，每過一關加長一步",
+                    text = "${age.shortLabel} 及格目標：$passRound 關 · 每過一關加長一步",
                     color = NeonTextSecondary,
                     fontSize = 12.5.sp,
                     modifier = Modifier.padding(bottom = 18.dp)
@@ -300,11 +311,13 @@ fun SimonGameScreen(
 
         if (phase == SimonPhase.GAME_OVER) {
             val cleared = (round - 1).coerceAtLeast(0)
-            NeonOverlayDialog(
-                title = "挑戰結束",
-                subtitle = "成功記住 $cleared 關序列\n歷史最佳紀錄：$bestRound 關",
+            val eval = MemoryBenchmark.evaluateSimonRounds(storage.ageGroup, cleared)
+            NeonEvaluationOverlay(
+                title = "亮燈記憶評測完成",
+                statsSummary = "成功記住 $cleared 關序列 · 歷史最佳：$bestRound 關",
+                evaluation = eval,
                 accentColor = NeonCyan,
-                highlightBadge = if (newBest) "NEW HIGH RECORD!" else null,
+                isNewBest = newBest,
                 primaryButtonText = "再挑戰一次",
                 onPrimaryClick = { startNewGame() },
                 secondaryButtonText = "返回大廳",

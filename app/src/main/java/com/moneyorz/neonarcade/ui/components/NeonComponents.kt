@@ -24,6 +24,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.moneyorz.neonarcade.data.AgeGroup
+import com.moneyorz.neonarcade.data.MemoryEvaluation
 import com.moneyorz.neonarcade.ui.theme.*
 
 @Composable
@@ -329,3 +331,403 @@ fun NeonOverlayDialog(
         }
     }
 }
+
+@Composable
+fun NeonEvaluationOverlay(
+    title: String,
+    statsSummary: String,
+    evaluation: MemoryEvaluation,
+    accentColor: Color,
+    isNewBest: Boolean = false,
+    primaryButtonText: String,
+    onPrimaryClick: () -> Unit,
+    secondaryButtonText: String,
+    onSecondaryClick: () -> Unit
+) {
+    val passColor = if (evaluation.passed) NeonLime else NeonRed
+    val passLabel = if (evaluation.passed) "✓ 及格" else "✗ 未及格"
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xD405060F))
+            .clickable(enabled = false) {},
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth(0.88f)
+                .clip(RoundedCornerShape(26.dp))
+                .background(
+                    Brush.verticalGradient(listOf(NeonSurfaceElevated, NeonSurface))
+                )
+                .border(1.8.dp, passColor.copy(alpha = 0.85f), RoundedCornerShape(26.dp))
+                .padding(22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Top badges row: Pass/Fail + optional New Record
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(passColor.copy(alpha = 0.2f))
+                        .border(1.5.dp, passColor, CircleShape)
+                        .padding(horizontal = 14.dp, vertical = 5.dp)
+                ) {
+                    Text(
+                        text = passLabel,
+                        color = passColor,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Black
+                    )
+                }
+
+                if (isNewBest) {
+                    Box(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(NeonAmber.copy(alpha = 0.2f))
+                            .border(1.dp, NeonAmber, CircleShape)
+                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                    ) {
+                        Text(
+                            text = "NEW BEST!",
+                            color = NeonAmber,
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Text(
+                text = title,
+                color = NeonTextPrimary,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Black,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = statsSummary,
+                color = NeonTextSecondary,
+                fontSize = 13.5.sp,
+                lineHeight = 19.sp,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Same-Age Ranking & Percentile Box
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Color(0xFF0A0D1E))
+                    .border(1.dp, accentColor.copy(alpha = 0.45f), RoundedCornerShape(18.dp))
+                    .padding(14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "${evaluation.ageGroupLabel} 評測",
+                        color = NeonTextSecondary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = evaluation.passTargetText,
+                        color = accentColor,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(passColor.copy(alpha = 0.18f))
+                            .border(1.2.dp, passColor, RoundedCornerShape(10.dp))
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = "${evaluation.grade} 級",
+                            color = passColor,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Black
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            text = "同齡前 ${evaluation.topPercent}%",
+                            color = NeonTextPrimary,
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Black
+                        )
+                        Text(
+                            text = "勝過 ${evaluation.percentile}% 同齡人 · ${evaluation.title}",
+                            color = NeonAmber,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Percentile progress bar
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(10.dp)
+                        .clip(CircleShape)
+                        .background(NeonSurface)
+                ) {
+                    val fill = (evaluation.percentile / 100f).coerceIn(0.05f, 1f)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(fill)
+                            .fillMaxHeight()
+                            .clip(CircleShape)
+                            .background(
+                                Brush.horizontalGradient(
+                                    if (evaluation.passed) listOf(NeonCyan, NeonLime)
+                                    else listOf(NeonPink, NeonAmber)
+                                )
+                            )
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("0%", color = NeonTextSecondary.copy(alpha = 0.6f), fontSize = 10.sp)
+                    Text("同齡平均 50%", color = NeonTextSecondary.copy(alpha = 0.7f), fontSize = 10.sp)
+                    Text("頂尖 99%", color = NeonTextSecondary.copy(alpha = 0.6f), fontSize = 10.sp)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "※ 依認知記憶訓練常模推算，僅供自我訓練參考",
+                color = NeonTextSecondary.copy(alpha = 0.55f),
+                fontSize = 10.sp
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            NeonActionButton(
+                text = primaryButtonText,
+                accentColor = accentColor,
+                onClick = onPrimaryClick,
+                modifier = Modifier.fillMaxWidth(),
+                filled = true
+            )
+            Spacer(modifier = Modifier.height(9.dp))
+            NeonActionButton(
+                text = secondaryButtonText,
+                accentColor = accentColor,
+                onClick = onSecondaryClick,
+                modifier = Modifier.fillMaxWidth(),
+                filled = false
+            )
+        }
+    }
+}
+
+@Composable
+fun NeonAgePickerDialog(
+    currentAge: AgeGroup,
+    onSelect: (AgeGroup) -> Unit,
+    onDismiss: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xD005060F))
+            .clickable(onClick = onDismiss),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth(0.86f)
+                .clip(RoundedCornerShape(24.dp))
+                .background(Brush.verticalGradient(listOf(NeonSurfaceElevated, NeonSurface)))
+                .border(1.5.dp, NeonCyan.copy(alpha = 0.8f), RoundedCornerShape(24.dp))
+                .clickable(enabled = false) {}
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "選擇你的年齡層",
+                color = NeonCyan,
+                fontSize = 21.sp,
+                fontWeight = FontWeight.Black
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "將依你的年齡自動計算及格標準與同齡排名",
+                color = NeonTextSecondary,
+                fontSize = 12.5.sp,
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(14.dp))
+
+            AgeGroup.entries.forEach { group ->
+                val selected = group == currentAge
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(
+                            if (selected) NeonCyan.copy(alpha = 0.22f) else Color(0xFF0C1023)
+                        )
+                        .border(
+                            width = if (selected) 1.6.dp else 1.dp,
+                            color = if (selected) NeonCyan else NeonBorderMuted,
+                            shape = RoundedCornerShape(14.dp)
+                        )
+                        .clickable { onSelect(group) }
+                        .padding(horizontal = 16.dp, vertical = 11.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = group.label,
+                        color = if (selected) NeonCyan else NeonTextPrimary,
+                        fontSize = 15.sp,
+                        fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium
+                    )
+                    if (selected) {
+                        Text(
+                            text = "✓ 目前選擇",
+                            color = NeonLime,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun NeonBenchmarkInfoDialog(
+    currentAge: AgeGroup,
+    onDismiss: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xD405060F))
+            .clickable(onClick = onDismiss),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth(0.9f)
+                .clip(RoundedCornerShape(24.dp))
+                .background(Brush.verticalGradient(listOf(NeonSurfaceElevated, NeonSurface)))
+                .border(1.5.dp, NeonPurple.copy(alpha = 0.8f), RoundedCornerShape(24.dp))
+                .clickable(enabled = false) {}
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "同齡標準與科學依據",
+                color = NeonCyan,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Black
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "目前年齡組：${currentAge.label}",
+                color = NeonAmber,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Current age pass targets summary
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color(0xFF0A0D1E))
+                    .border(1.dp, NeonBorderMuted, RoundedCornerShape(16.dp))
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val flipPass = com.moneyorz.neonarcade.data.MemoryBenchmark.flipPassMoves(currentAge, 8)
+                val simonPass = com.moneyorz.neonarcade.data.MemoryBenchmark.simonPassRounds(currentAge)
+                val numPass = com.moneyorz.neonarcade.data.MemoryBenchmark.numberPassDigits(currentAge)
+                val patPass = com.moneyorz.neonarcade.data.MemoryBenchmark.patternPassLevels(currentAge)
+
+                BenchmarkRow("翻牌配對 (4×4)", "$flipPass 步內及格", NeonPurple)
+                BenchmarkRow("霓虹亮燈順序", "通過 $simonPass 關及格", NeonCyan)
+                BenchmarkRow("瞬間數字記憶", "記住 $numPass 位數及格", NeonAmber)
+                BenchmarkRow("方塊位置記憶", "通過 Lv.$patPass（${patPass + 2}塊）及格", NeonLime)
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = "• 數字記憶：參考 Miller (1956) 與 WAIS-IV 順背數字廣度常模\n" +
+                    "• 方塊位置：參考 Corsi 方塊點擊測驗 (Kessels et al., 2000) 空間廣度\n" +
+                    "• 亮燈順序 / 翻牌配對：依工作記憶年齡曲線與機率期望值建立常模\n" +
+                    "• 同齡排名以常態分佈百分位推算，僅供日常訓練參考，非醫療診斷。",
+                color = NeonTextSecondary,
+                fontSize = 11.5.sp,
+                lineHeight = 17.sp
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            NeonActionButton(
+                text = "我知道了",
+                accentColor = NeonCyan,
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth(),
+                filled = true
+            )
+        }
+    }
+}
+
+@Composable
+private fun BenchmarkRow(label: String, target: String, accent: Color) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = label, color = NeonTextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(text = target, color = accent, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+    }
+}
+
+
